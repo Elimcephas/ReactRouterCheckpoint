@@ -1,26 +1,34 @@
 import { useMemo, useState } from 'react'
+import { Routes, Route } from 'react-router-dom'
 import Filter from './components/Filter.jsx'
 import MovieList from './components/MovieList.jsx'
+import MovieDetails from './components/MovieDetails.jsx'
 import './App.css'
 
 const initialMovies = [
   {
+    id: 1,
     title: 'The Matrix',
     description: 'A hacker discovers the true nature of reality while fighting agents in a digital world.',
     posterURL: 'https://via.placeholder.com/300x450.png?text=The+Matrix',
     rating: 4.8,
+    trailerURL: 'https://www.youtube.com/embed/vKQi3bBA1y8',
   },
   {
+    id: 2,
     title: 'Spirited Away',
     description: 'A young girl becomes trapped in a magical world and must find a way to save her parents.',
     posterURL: 'https://via.placeholder.com/300x450.png?text=Spirited+Away',
     rating: 4.9,
+    trailerURL: 'https://www.youtube.com/embed/ByXuk9QqQkk',
   },
   {
+    id: 3,
     title: 'Stranger Things',
     description: 'A group of friends uncovers supernatural mysteries in their small town.',
     posterURL: 'https://via.placeholder.com/300x450.png?text=Stranger+Things',
     rating: 4.4,
+    trailerURL: 'https://www.youtube.com/embed/mnd7sFt5c3A',
   },
 ]
 
@@ -32,6 +40,7 @@ function App() {
     description: '',
     posterURL: '',
     rating: 0,
+    trailerURL: '',
   })
 
   const filteredMovies = useMemo(() => {
@@ -55,12 +64,16 @@ function App() {
   const handleSubmit = (event) => {
     event.preventDefault()
     const newMovie = {
+      id: Date.now(),
       title: formValues.title.trim(),
       description: formValues.description.trim(),
       posterURL:
         formValues.posterURL.trim() ||
         'https://via.placeholder.com/300x450.png?text=New+Movie',
       rating: Number(formValues.rating) || 0,
+      trailerURL:
+        formValues.trailerURL.trim() ||
+        'https://www.youtube.com/embed/dQw4w9WgXcQ',
     }
 
     if (!newMovie.title || !newMovie.description) {
@@ -68,10 +81,10 @@ function App() {
     }
 
     setMovies((current) => [newMovie, ...current])
-    setFormValues({ title: '', description: '', posterURL: '', rating: 0 })
+    setFormValues({ title: '', description: '', posterURL: '', rating: 0, trailerURL: '' })
   }
 
-  return (
+  const homePage = (
     <main className="app-shell">
       <header className="app-header">
         <h1>Movie Explorer</h1>
@@ -120,6 +133,15 @@ function App() {
               />
             </label>
             <label>
+              Trailer URL
+              <input
+                type="url"
+                value={formValues.trailerURL}
+                onChange={(event) => handleFormChange('trailerURL', event.target.value)}
+                placeholder="https://www.youtube.com/embed/..."
+              />
+            </label>
+            <label>
               Rating
               <input
                 type="number"
@@ -140,6 +162,13 @@ function App() {
         <MovieList movies={filteredMovies} />
       </section>
     </main>
+  )
+
+  return (
+    <Routes>
+      <Route path="/" element={homePage} />
+      <Route path="/movies/:id" element={<MovieDetails movies={movies} />} />
+    </Routes>
   )
 }
 
